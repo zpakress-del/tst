@@ -1,0 +1,177 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(180deg, #090909 0%, #141414 48%, #141414 100%);
+    color: #fff;
+    margin: 0;
+    padding: 40px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+}
+
+.top-icons-box {
+    position: fixed;
+    top: 32px;
+    right: 32px;
+    display: flex;
+    gap: 16px;
+    z-index: 1000;
+}
+
+.icon-btn {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background-color: rgba(176, 0, 0, 0.8);
+    border: 2px solid #b00000;
+    color: white;
+    font-size: 24px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+}
+
+.icon-btn:hover {
+    background-color: #b00000;
+    transform: scale(1.1);
+}
+
+.logo-container {
+    text-align: center;
+    margin-bottom: 40px;
+    margin-top: 40px;
+}
+
+.logo-container img {
+    max-width: 420px;
+    height: auto;
+}
+
+.page {
+    width: 100%;
+    max-width: 1200px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.admin-container {
+    width: 100%;
+    padding: 40px;
+    background: rgba(20, 20, 20, 0.8);
+    border-radius: 12px;
+    border: 1px solid #b00000;
+}
+
+.admin-container h1 {
+    text-align: center;
+    font-size: 2.5em;
+    margin-bottom: 50px;
+    color: #fff;
+    text-shadow: 0 0 10px rgba(176, 0, 0, 0.5);
+}
+
+.admin-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 30px;
+    margin-bottom: 40px;
+}
+
+.admin-card {
+    background: linear-gradient(135deg, rgba(30, 30, 30, 0.9), rgba(20, 20, 20, 0.9));
+    border: 2px solid #b00000;
+    border-radius: 12px;
+    padding: 30px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.admin-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(176, 0, 0, 0.3);
+    background: linear-gradient(135deg, rgba(40, 40, 40, 0.95), rgba(30, 30, 30, 0.95));
+}
+
+.card-icon {
+    font-size: 3em;
+    margin-bottom: 15px;
+}
+
+.admin-card h2 {
+    font-size: 1.5em;
+    margin-bottom: 10px;
+    color: #b00000;
+}
+
+.admin-card p {
+    font-size: 0.95em;
+    color: #ccc;
+    line-height: 1.5;
+}
+
+.admin-footer {
+    display: flex;
+    justify-content: center;
+    padding-top: 30px;
+    border-top: 2px solid #b00000;
+}
+
+.logout-btn {
+    padding: 15px 40px;
+    font-size: 1.1em;
+    background-color: #b00000;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.logout-btn:hover {
+    background-color: #8a0000;
+    transform: scale(1.05);
+}
+
+@media (max-width: 768px) {
+    body {
+        padding: 20px;
+    }
+
+    .top-icons-box {
+        top: 16px;
+        right: 16px;
+        gap: 10px;
+    }
+
+    .icon-btn {
+        width: 40px;
+        height: 40px;
+        font-size: 18px;
+    }
+
+    .admin-container h1 {
+        font-size: 1.8em;
+        margin-bottom: 30px;
+    }
+
+    .admin-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .logo-container img {
+        max-width: 300px;
+    }
+}

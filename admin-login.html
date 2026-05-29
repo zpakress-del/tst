@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Administrador</title>
+    <link rel="stylesheet" href="admin-login.css">
+</head>
+<body>
+    <button class="top-left-btn" onclick="goBack()"></button>
+    <div class="logo-container">
+        <img src="imagem/logo.img05.png" alt="Logo">
+    </div>
+    <div class="admin-login-box">
+        <h1>🔐 Acesso Administrativo</h1>
+        <form>
+            <label for="usuario">Usuário</label><br>
+            <input type="text" id="usuario" name="usuario" required placeholder="Digite o usuário..."><br>
+            <label for="senha">Senha</label><br>
+            <input type="password" id="senha" name="senha" required placeholder="Digite a senha..."><br>
+            <button type="submit">Acessar Painel</button>
+        </form>
+        <div id="errorMessage" class="error-message"></div>
+    </div>
+
+    <script>
+        function goBack() {
+            window.location.href = 'login.html';
+        }
+
+        document.querySelector('form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const usuario = document.getElementById('usuario').value.trim();
+            const senha = document.getElementById('senha').value;
+            const errorMessage = document.getElementById('errorMessage');
+            
+            // Credenciais hardcoded do admin
+            const adminUser = 'fluser';
+            const adminPass = 'fluser';
+            
+            if (usuario === adminUser && senha === adminPass) {
+                // Login bem-sucedido
+                localStorage.setItem('adminLogado', 'true');
+                localStorage.removeItem('usuarioLogado');
+                window.location.href = 'admin-dashboard.html';
+            } else {
+                // Login falhou
+                errorMessage.textContent = 'Usuário ou senha incorretos!';
+                errorMessage.style.display = 'block';
+                document.getElementById('senha').value = '';
+            }
+        });
+
+        // Verificar se já está logado como admin
+        window.addEventListener('load', function() {
+            if (localStorage.getItem('adminLogado') === 'true') {
+                window.location.href = 'admin-dashboard.html';
+            }
+        });
+    </script>
+</body>
+</html>

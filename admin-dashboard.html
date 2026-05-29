@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel de Administrador</title>
+    <link rel="stylesheet" href="admin-dashboard.css">
+</head>
+<body>
+    <div class="top-icons-box">
+        <button class="icon-btn" id="backBtn" onclick="logout()">↩️</button>
+    </div>
+
+    <div class="logo-container">
+        <img src="imagem/logo.img05.png" alt="Logo">
+    </div>
+
+    <div class="page">
+        <div class="admin-container">
+            <h1>🔐 Painel de Administrador</h1>
+            
+            <div class="tab-menu">
+                <button class="tab-btn active" onclick="switchTab('conversas')">💬 Conversas</button>
+                <button class="tab-btn" onclick="switchTab('usuarios')">👥 Usuários</button>
+                <button class="tab-btn" onclick="switchTab('profissoes')">💼 Profissões</button>
+                <button class="tab-btn" onclick="switchTab('logs')">📋 Logs</button>
+            </div>
+
+            <!-- Aba: Conversas -->
+            <div id="conversas" class="tab-content active">
+                <h2>Histórico de Conversas</h2>
+                <div id="conversasContainer" class="content-container">
+                    <p>Carregando conversas...</p>
+                </div>
+            </div>
+
+            <!-- Aba: Usuários -->
+            <div id="usuarios" class="tab-content">
+                <h2>Gerenciar Usuários</h2>
+                <div class="filter-section">
+                    <button class="filter-btn" onclick="filterUsers('todos')">Todos</button>
+                    <button class="filter-btn" onclick="filterUsers('online')">Online</button>
+                    <button class="filter-btn" onclick="filterUsers('offline')">Offline</button>
+                </div>
+                <div id="usuariosContainer" class="content-container">
+                    <p>Carregando usuários...</p>
+                </div>
+            </div>
+
+            <!-- Aba: Profissões -->
+            <div id="profissoes" class="tab-content">
+                <h2>Editar Profissões dos Usuários</h2>
+                <div id="profissoesContainer" class="content-container">
+                    <p>Carregando profissões...</p>
+                </div>
+            </div>
+
+            <!-- Aba: Logs -->
+            <div id="logs" class="tab-content">
+                <h2>Logs de Autenticação e Alterações</h2>
+                <div id="logsContainer" class="content-container">
+                    <p>Carregando logs...</p>
+                </div>
+            </div>
+
+            <div class="admin-footer">
+                <button class="logout-btn" onclick="logout()">Sair da Administração</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para confirmar ações -->
+    <div id="confirmModal" class="modal">
+        <div class="modal-content">
+            <h3 id="modalTitle">Confirmar ação</h3>
+            <p id="modalMessage"></p>
+            <div class="modal-buttons">
+                <button class="btn-confirm" onclick="confirmAction()">Confirmar</button>
+                <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para visualizar conversa -->
+    <div id="conversaModal" class="modal">
+        <div class="modal-content modal-large">
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            <h3 id="conversaTitle">Conversa</h3>
+            <div id="conversaContent" class="conversa-messages">
+                <!-- Mensagens serão inseridas aqui -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para editar profissão -->
+    <div id="editEmpregoModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            <h3>Editar Profissão</h3>
+            <input type="text" id="novoEmprego" placeholder="Digite o novo nome da profissão" style="width: 100%; padding: 10px; margin: 15px 0; border: 1px solid #b00000; border-radius: 8px; background: #090909; color: #fff;">
+            <div class="modal-buttons">
+                <button class="btn-confirm" onclick="saveNovoEmprego()">Salvar</button>
+                <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let usuariosGlobal = [];
+        let chatsGlobal = [];
+        let logsGlobal = [];
+        let currentAction = null;
+        let filtroAtual = 'todos';
+
+        function checkAdminAccess() {
+            if (localStorage.getItem('adminLogado') !== 'true') {
+                window.location.href = 'admin-login.html';
+            }
+        }
+
+        function loadAllData() {
+            usuariosGlobal = JSON.parse(localStorage.getItem('usuariosVagasPF')) || [];
+            logsGlobal = JSON.parse(localStorage.getItem('adminLogs')) || [];
+            
+            // Carregar conversas de todas as chaves do localStorage que começam com 'chatHistory_'
+            chatsGlobal = [];
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                if (key && key.startsWith('chatHistory_')) {
+                    const mensagens = JSON.parse(localStorage.getItem(key)) || [];
+                    if (Array.isArray(mensagens) && mensagens.length > 0) {
+                        // Extrair os nomes dos usuários da chave
+                        const partes = key.replace('chatHistory_', '').split('_');
+                        if (partes.length >= 2) {
+                            const usuario1 = partes[0];
+                            const usuario2 = partes.slice(1).join('_');
+                            
+                            chatsGlobal.push({
+                                usuario1: usuario1,
+                                usuario2: usuario2,
+                                mensagens: mensagens,
+                                chaveArmazenamento: key
+                            });
+                        }
+                    }
+                }
+            }
+            
+            renderConversas();
+            renderUsuarios();
+            renderProfissoes();
+            renderLogs();
+        }
+
+        function switchTab(tabName) {
+            // Esconder todas as abas
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Remover classe active de todos os botões
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Mostrar aba selecionada
+            document.getElementById(tabName).classList.add('active');
+            
+            // Adicionar classe active ao botão clicado
+            event.target.classList.add('active');
+        }
+
+        function renderConversas() {
+            const container = document.getElementById('conversasContainer');
+            
+            if (chatsGlobal.length === 0) {
+                container.innerHTML = '<p>Nenhuma conversa encontrada.</p>';
+                return;
+            }
+
+            let html = '<div class="conversas-list">';
+            chatsGlobal.forEach((chat, index) => {
+                const mensagens = chat.mensagens || [];
+                const ultimaMensagem = mensagens[mensagens.length - 1];
+                const preview = ultimaMensagem ? ultimaMensagem.text.substring(0, 50) + '...' : 'Sem mensagens';
+                const user1 = chat.usuario1 || 'Usuário 1';
+                const user2 = chat.usuario2 || 'Usuário 2';
+                
+                html += `
+                    <div class="conversa-item">
+                        <div class="conversa-info">
+                            <h4>${user1} ↔ ${user2}</h4>
+                            <p>${preview}</p>
+                            <small>${mensagens.length} mensagens</small>
+                        </div>
+                        <button class="btn-view" onclick="visualizarConversa(${index})">Ver Conversa</button>
+                    </div>
+                `;
+            });
+            html += '</div>';
+            
+            container.innerHTML = html;
+        }
+
+        function visualizarConversa(index) {
+            const chat = chatsGlobal[index];
+            const mensagens = chat.mensagens || [];
+            const user1 = chat.usuario1 || 'Usuário 1';
+            const user2 = chat.usuario2 || 'Usuário 2';
+            
+            let conteudo = `<h4>${user1} ↔ ${user2}</h4>`;
+            
+            if (mensagens.length === 0) {
+                conteudo += '<p>Nenhuma mensagem nesta conversa.</p>';
+            } else {
+                conteudo += '<div class="mensagens-list">';
+                mensagens.forEach(msg => {
+                    const remetente = msg.sender || 'Sistema';
+                    const texto = msg.text || '';
+                    const data = msg.timestamp ? new Date(msg.timestamp).toLocaleString('pt-BR') : 'Data desconhecida';
+                    conteudo += `
+                        <div class="mensagem">
+                            <strong>${remetente}:</strong> ${texto}
+                            <small>${data}</small>
+                        </div>
+                    `;
+                });
+                conteudo += '</div>';
+            }
+            
+            document.getElementById('conversaContent').innerHTML = conteudo;
+            document.getElementById('conversaModal').style.display = 'block';
+        }
+
+        function renderUsuarios() {
+            const container = document.getElementById('usuariosContainer');
+            
+            if (usuariosGlobal.length === 0) {
+                container.innerHTML = '<p>Nenhum usuário encontrado.</p>';
+                return;
+            }
+
+            let usuariosFiltrados = usuariosGlobal;
+            if (filtroAtual === 'online') {
+                usuariosFiltrados = usuariosGlobal.filter(u => u.online === true);
+            } else if (filtroAtual === 'offline') {
+                usuariosFiltrados = usuariosGlobal.filter(u => u.online !== true);
+            }
+
+            let html = '<div class="usuarios-list">';
+            usuariosFiltrados.forEach((usuario, index) => {
+                const statusClass = usuario.online ? 'online' : 'offline';
+                const statusText = usuario.online ? '🟢 Online' : '🔴 Offline';
+                
+                html += `
+                    <div class="usuario-item">
+                        <div class="usuario-info">
+                            <h4>${usuario.nome || usuario.email}</h4>
+                            <p><strong>Email:</strong> ${usuario.email}</p>
+                            <p><strong>Senha:</strong> <span class="senha-mask">••••••••</span> 
+                                <button class="btn-show-pass" onclick="togglePassword(this, '${usuario.senha}')">Mostrar</button>
+                            </p>
+                            <p class="status ${statusClass}"><strong>${statusText}</strong></p>
+                            <small>Data: ${usuario.dataCadastro || 'N/A'}</small>
+                        </div>
+                        <div class="usuario-actions">
+                            <button class="btn-delete" onclick="deletarUsuario(${index})">🗑️ Deletar</button>
+                        </div>
+                    </div>
+                `;
+            });
+            html += '</div>';
+            
+            container.innerHTML = html;
+        }
+
+        function togglePassword(btn, senha) {
+            const senhaSpan = btn.previousElementSibling;
+            if (senhaSpan.textContent === '••••••••') {
+                senhaSpan.textContent = senha;
+                btn.textContent = 'Ocultar';
+            } else {
+                senhaSpan.textContent = '••••••••';
+                btn.textContent = 'Mostrar';
+            }
+        }
+
+        function filterUsers(filtro) {
+            filtroAtual = filtro;
+            renderUsuarios();
+        }
+
+        function deletarUsuario(index) {
+            const usuario = usuariosGlobal[index];
+            openConfirmModal(
+                `Deletar usuário "${usuario.nome || usuario.email}"?`,
+                'Esta ação não pode ser desfeita.',
+                () => {
+                    usuariosGlobal.splice(index, 1);
+                    localStorage.setItem('usuariosVagasPF', JSON.stringify(usuariosGlobal));
+                    addLog(`Usuário deletado: ${usuario.email}`);
+                    renderUsuarios();
+                }
+            );
+        }
+
+        function renderProfissoes() {
+            const container = document.getElementById('profissoesContainer');
+            
+            if (usuariosGlobal.length === 0) {
+                container.innerHTML = '<p>Nenhum usuário encontrado.</p>';
+                return;
+            }
+
+            let html = '<div class="empregos-list">';
+            usuariosGlobal.forEach((usuario, index) => {
+                const profissao = usuario.profissao || 'Não definido';
+                
+                html += `
+                    <div class="emprego-item">
+                        <div class="emprego-info">
+                            <h4>${usuario.nome || usuario.email}</h4>
+                            <p><strong>Email:</strong> ${usuario.email}</p>
+                            <p><strong>Profissão atual:</strong> ${profissao}</p>
+                        </div>
+                        <button class="btn-edit" onclick="abrirEditProfissaoModal(${index})">✏️ Editar</button>
+                    </div>
+                `;
+            });
+            html += '</div>';
+            
+            container.innerHTML = html;
+        }
+
+        let usuarioProfissaoIndex = null;
+
+        function abrirEditProfissaoModal(index) {
+            usuarioProfissaoIndex = index;
+            document.getElementById('novoEmprego').value = usuariosGlobal[index].profissao || '';
+            document.getElementById('editEmpregoModal').style.display = 'block';
+        }
+
+        function saveNovoEmprego() {
+            const novoEmprego = document.getElementById('novoEmprego').value.trim();
+            
+            if (!novoEmprego) {
+                alert('Digite um nome de profissão válido!');
+                return;
+            }
+
+            const profissaoAntiga = usuariosGlobal[usuarioProfissaoIndex].profissao || 'Não definido';
+            usuariosGlobal[usuarioProfissaoIndex].profissao = novoEmprego;
+            localStorage.setItem('usuariosVagasPF', JSON.stringify(usuariosGlobal));
+            addLog(`Profissão alterada para ${usuariosGlobal[usuarioProfissaoIndex].email}: "${profissaoAntiga}" → "${novoEmprego}"`);
+            closeModal();
+            renderProfissoes();
+        }
+
+        function renderLogs() {
+            const container = document.getElementById('logsContainer');
+            
+            if (logsGlobal.length === 0) {
+                container.innerHTML = '<p>Nenhum log registrado.</p>';
+                return;
+            }
+
+            let html = '<div class="logs-list">';
+            logsGlobal.slice().reverse().forEach(log => {
+                html += `
+                    <div class="log-item">
+                        <p><strong>${log.acao}</strong></p>
+                        <small>${new Date(log.data).toLocaleString('pt-BR')}</small>
+                    </div>
+                `;
+            });
+            html += '</div>';
+            
+            container.innerHTML = html;
+        }
+
+        function addLog(acao) {
+            const log = {
+                acao: acao,
+                data: new Date().toISOString()
+            };
+            logsGlobal.push(log);
+            localStorage.setItem('adminLogs', JSON.stringify(logsGlobal));
+            renderLogs();
+        }
+
+        function openConfirmModal(title, message, callback) {
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalMessage').textContent = message;
+            currentAction = callback;
+            document.getElementById('confirmModal').style.display = 'block';
+        }
+
+        function confirmAction() {
+            if (currentAction) {
+                currentAction();
+            }
+            closeModal();
+        }
+
+        function closeModal() {
+            document.getElementById('confirmModal').style.display = 'none';
+            document.getElementById('conversaModal').style.display = 'none';
+            document.getElementById('editEmpregoModal').style.display = 'none';
+        }
+
+        function logout() {
+            localStorage.removeItem('adminLogado');
+            window.location.href = 'login.html';
+        }
+
+        // Fechar modal ao clicar fora
+        window.onclick = function(event) {
+            const confirmModal = document.getElementById('confirmModal');
+            const conversaModal = document.getElementById('conversaModal');
+            const editModal = document.getElementById('editEmpregoModal');
+            
+            if (event.target === confirmModal) {
+                confirmModal.style.display = 'none';
+            }
+            if (event.target === conversaModal) {
+                conversaModal.style.display = 'none';
+            }
+            if (event.target === editModal) {
+                editModal.style.display = 'none';
+            }
+        }
+
+        // Carregar dados ao iniciar
+        checkAdminAccess();
+        window.addEventListener('load', loadAllData);
+    </script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel de Administrador</title>
+    <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+    <div class="top-icons-box">
+        <button class="icon-btn" id="chatBtn" onclick="goToChat()">💬</button>
+        <button class="icon-btn" id="searchBtn" onclick="goToSearch()">🔍</button>
+        <button class="icon-btn" id="settingsBtn" onclick="goToSettings()">⚙️</button>
+        <button class="icon-btn" id="profileBtn" onclick="goToProfile()">👤</button>
+        <button class="icon-btn" id="backBtn" onclick="goBack()">↩️</button>
+    </div>
+
+    <div class="logo-container">
+        <img src="imagem/logo.img05.png" alt="Logo">
+    </div>
+
+    <div class="page">
+        <div class="admin-container">
+            <h1>Painel de Administrador</h1>
+            
+            <div class="admin-grid">
+                <div class="admin-card" onclick="manageUsers()">
+                    <div class="card-icon">👥</div>
+                    <h2>Gerenciar Usuários</h2>
+                    <p>Visualizar, editar e deletar usuários do sistema</p>
+                </div>
+
+                <div class="admin-card" onclick="manageJobs()">
+                    <div class="card-icon">💼</div>
+                    <h2>Gerenciar Vagas</h2>
+                    <p>Adicionar, editar e remover vagas de emprego</p>
+                </div>
+
+                <div class="admin-card" onclick="viewStatistics()">
+                    <div class="card-icon">📊</div>
+                    <h2>Estatísticas</h2>
+                    <p>Ver dados e relatórios do sistema</p>
+                </div>
+
+                <div class="admin-card" onclick="manageMessages()">
+                    <div class="card-icon">💬</div>
+                    <h2>Gerenciar Mensagens</h2>
+                    <p>Moderar e gerenciar mensagens diretas</p>
+                </div>
+
+                <div class="admin-card" onclick="manageReports()">
+                    <div class="card-icon">🚨</div>
+                    <h2>Denúncias</h2>
+                    <p>Visualizar e processar denúncias de usuários</p>
+                </div>
+
+                <div class="admin-card" onclick="systemSettings()">
+                    <div class="card-icon">⚙️</div>
+                    <h2>Configurações do Sistema</h2>
+                    <p>Ajustar preferências e segurança do sistema</p>
+                </div>
+            </div>
+
+            <div class="admin-footer">
+                <button class="logout-btn" onclick="logout()">Sair da Administração</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function checkAdminAccess() {
+            if (localStorage.getItem('adminLogado') !== 'true') {
+                alert('Acesso negado! Faça login no painel administrativo.');
+                window.location.href = 'admin-login.html';
+            }
+        }
+
+        function manageUsers() {
+            alert('Módulo de gerenciamento de usuários - em desenvolvimento');
+        }
+
+        function manageJobs() {
+            alert('Módulo de gerenciamento de vagas - em desenvolvimento');
+        }
+
+        function viewStatistics() {
+            alert('Módulo de estatísticas - em desenvolvimento');
+        }
+
+        function manageMessages() {
+            alert('Módulo de gerenciamento de mensagens - em desenvolvimento');
+        }
+
+        function manageReports() {
+            alert('Módulo de denúncias - em desenvolvimento');
+        }
+
+        function systemSettings() {
+            alert('Configurações do sistema - em desenvolvimento');
+        }
+
+        function logout() {
+            localStorage.removeItem('adminLogado');
+            window.location.href = 'login.html';
+        }
+
+        function goToChat() {
+            window.location.href = 'historico-chat.html';
+        }
+
+        function goToSearch() {
+            window.location.href = 'curriculos.html';
+        }
+
+        function goToSettings() {
+            window.location.href = 'config.html';
+        }
+
+        function goToProfile() {
+            window.location.href = 'curriculo.html';
+        }
+
+        function goBack() {
+            history.back();
+        }
+
+        // Verificar acesso ao admin ao carregar a página
+        window.addEventListener('load', checkAdminAccess);
+    </script>
+</body>
+</html>
